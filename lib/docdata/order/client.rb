@@ -53,7 +53,10 @@ module Docdata
       def call(operation, message)
         client.call(operation, message: message, attributes: { xmlns: XMLNS_DDP, version: DDP_VERSION })
       rescue Savon::Error => e
-        raise Docdata::Order::Exception, e.message
+        raise Docdata::Order::RequestError, e.message
+      rescue HTTPI::SSLError, HTTPI::TimeoutError, HTTPI::ConnectionError, Timeout::Error,
+             SystemCallError, SocketError, IOError => e
+        raise Docdata::Order::ConnectionError, e.message
       end
 
       def client

@@ -105,7 +105,7 @@ RSpec.describe Docdata::Order::Client do
             country: 'NL'
           }
         )
-      }.to raise_error(Docdata::Order::Exception, 'HTTP error (500)')
+      }.to raise_error(Docdata::Order::RequestError, 'HTTP error (500)')
     end
 
     it 'raises an exception when web service returns a SOAP fault' do
@@ -133,7 +133,7 @@ RSpec.describe Docdata::Order::Client do
             country: 'NL'
           }
         )
-      }.to raise_error(Docdata::Order::Exception, '(soap:Server) Fault occurred while processing.')
+      }.to raise_error(Docdata::Order::RequestError, '(soap:Server) Fault occurred while processing.')
     end
 
     context 'when wsdl returns a 502' do
@@ -142,7 +142,7 @@ RSpec.describe Docdata::Order::Client do
       it 'raises an exception' do
         expect {
           client.create(amount: '10')
-        }.to raise_error(Docdata::Order::Exception, 'HTTP error (502)')
+        }.to raise_error(Docdata::Order::RequestError, 'HTTP error (502)')
       end
     end
   end
@@ -225,6 +225,49 @@ RSpec.describe Docdata::Order::Client do
       expect(response.error?).to be true
       expect(response.error_code).to eq('REQUEST_DATA_INCORRECT')
       expect(response.error_message).to eq('Order could not be found with the given key.')
+    end
+
+    context 'when the wsdl connection is refused' do
+      before { stub_request(:get, 'https://secure.docdatapayments.com/ps/services/paymentservice/1_3?wsdl').to_raise(Errno::ECONNREFUSED) }
+
+      it 'raises a connection error' do
+        expect { client.status(order_key: '098F6BCD4621D373CADE4E832627B4F6') }.to raise_error(Docdata::Order::ConnectionError) do |e|
+          expect(e.message).to match(/Connection refused/)
+          expect(e.cause).to be_a(Errno::ECONNREFUSED)
+        end
+      end
+    end
+
+    context 'when the connection is refused' do
+      before { stub_request(:post, 'https://secure.docdatapayments.com/ps/services/paymentservice/1_3').to_raise(Errno::ECONNREFUSED) }
+
+      it 'raises a connection error' do
+        expect { client.status(order_key: '098F6BCD4621D373CADE4E832627B4F6') }.to raise_error(Docdata::Order::ConnectionError) do |e|
+          expect(e.message).to match(/Connection refused/)
+          expect(e.cause).to be_a(Errno::ECONNREFUSED)
+        end
+      end
+    end
+
+    context 'when the connection times out' do
+      before { stub_request(:post, 'https://secure.docdatapayments.com/ps/services/paymentservice/1_3').to_timeout }
+
+      it 'raises a connection error' do
+        expect { client.status(order_key: '098F6BCD4621D373CADE4E832627B4F6') }.to raise_error(Docdata::Order::ConnectionError) do |e|
+          expect(e.message).to eq('execution expired')
+          expect(e.cause).to be_a(Net::OpenTimeout)
+        end
+      end
+    end
+
+    context 'when the SSL handshake fails' do
+      before { stub_request(:post, 'https://secure.docdatapayments.com/ps/services/paymentservice/1_3').to_raise(OpenSSL::SSL::SSLError) }
+
+      it 'raises a connection error' do
+        expect { client.status(order_key: '098F6BCD4621D373CADE4E832627B4F6') }.to raise_error(Docdata::Order::ConnectionError) do |e|
+          expect(e.cause).to be_a(HTTPI::SSLError)
+        end
+      end
     end
   end
 
