@@ -21,6 +21,7 @@ Docdata::Order is a Ruby client for the Docdata Order API version 1.3.
   - [Retrieve status of an order](#retrieve-status-of-an-order)
   - [Retrieve payment methods](#retrieve-payment-methods)
   - [Refund a payment](#refund-a-payment)
+  - [Error handling](#error-handling)
 - [Development](#development)
 - [Contributing](#contributing)
 - [License](#license)
@@ -218,6 +219,33 @@ if !response.success?
 end
 
 ```
+
+### Error handling
+
+Errors returned by Docdata for a specific request (e.g. an unknown order key) are available on the response through `success?`, `error_code` and `error_message`, as shown in the examples above.
+
+When a request fails entirely, an exception is raised. All exceptions inherit from `Docdata::Order::Exception`:
+
+| Exception | Raised when |
+| --- | --- |
+| `Docdata::Order::RequestError` | Docdata returns a SOAP fault or an HTTP error (e.g. 500 or 502). |
+| `Docdata::Order::ConnectionError` | Docdata cannot be reached: the connection is refused or times out, or the SSL handshake fails. |
+
+The original exception is available through `cause`.
+
+```ruby
+begin
+  response = client.status(order_key: "12345")
+rescue Docdata::Order::ConnectionError => e
+  # Network problem, usually temporary
+  logger.warn("Docdata unreachable: #{e.message} (#{e.cause.class})")
+rescue Docdata::Order::Exception => e
+  # Any other Docdata error
+  logger.error("Docdata request failed: #{e.message}")
+end
+```
+
+Note that a `ConnectionError` caused by a read timeout does not guarantee that Docdata did not process the request. Be careful when retrying requests that are not idempotent, such as `create` and `refund`.
 
 ## Development
 
