@@ -87,6 +87,15 @@ RSpec.describe Docdata::Order::Response do
       end
     end
 
+    context 'without a payment method' do
+      let(:options) { { merchant: { name: '12345' }, shopper: { language: 'nl' } } }
+      let(:xml) { File.read('spec/fixtures/responses/create_success.xml') }
+
+      it 'returns the redirect URL without a default payment method' do
+        expect(response.redirect_url).to eq('https://secure.docdatapayments.com/ps/menu?command=show_payment_cluster&merchant_name=12345&client_language=nl&payment_cluster_key=098F6BCD4621D373CADE4E832627B4F6')
+      end
+    end
+
     context 'with a return URL' do
       let(:options) { { merchant: { name: '12345' }, shopper: { language: 'nl' }, return_url: 'https://example.com/payments/return' } }
       let(:xml) { File.read('spec/fixtures/responses/create_success.xml') }

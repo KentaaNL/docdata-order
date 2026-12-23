@@ -56,7 +56,7 @@ module Docdata
           payment_cluster_key: order_key
         }
 
-        if payment_method
+        unless payment_method.empty?
           params[:default_pm] = payment_method
 
           case payment_method
