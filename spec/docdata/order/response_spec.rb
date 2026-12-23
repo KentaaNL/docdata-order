@@ -86,6 +86,52 @@ RSpec.describe Docdata::Order::Response do
         expect(response.redirect_url).to eq('https://secure.docdatapayments.com/ps/menu?command=show_payment_cluster&merchant_name=12345&client_language=nl&payment_cluster_key=098F6BCD4621D373CADE4E832627B4F6&default_pm=GIROPAY')
       end
     end
+
+    context 'with a return URL' do
+      let(:options) { { merchant: { name: '12345' }, shopper: { language: 'nl' }, return_url: 'https://example.com/payments/return' } }
+      let(:xml) { File.read('spec/fixtures/responses/create_success.xml') }
+
+      it 'adds a return URL with the status for each outcome' do
+        redirect_url = response.redirect_url
+        params = URI.decode_www_form(URI.parse(redirect_url).query).to_h
+
+        expect(params).to include(
+          'return_url_success' => 'https://example.com/payments/return?status=success',
+          'return_url_canceled' => 'https://example.com/payments/return?status=cancelled',
+          'return_url_pending' => 'https://example.com/payments/return?status=pending',
+          'return_url_error' => 'https://example.com/payments/return?status=error'
+        )
+      end
+
+      it 'URL-encodes the return URLs in the redirect URL' do
+        expect(response.redirect_url).to include('return_url_success=https%3A%2F%2Fexample.com%2Fpayments%2Freturn%3Fstatus%3Dsuccess')
+      end
+    end
+
+    context 'with a return URL that has query parameters' do
+      let(:options) { { merchant: { name: '12345' }, shopper: { language: 'nl' }, return_url: 'https://example.com/payment_return?order=42&lang=nl' } }
+      let(:xml) { File.read('spec/fixtures/responses/create_success.xml') }
+      let(:params) { URI.decode_www_form(URI.parse(response.redirect_url).query).to_h }
+
+      it 'keeps the existing query parameters and appends the status' do
+        expect(params).to include(
+          'return_url_success' => 'https://example.com/payment_return?order=42&lang=nl&status=success',
+          'return_url_canceled' => 'https://example.com/payment_return?order=42&lang=nl&status=cancelled',
+          'return_url_pending' => 'https://example.com/payment_return?order=42&lang=nl&status=pending',
+          'return_url_error' => 'https://example.com/payment_return?order=42&lang=nl&status=error'
+        )
+      end
+    end
+
+    context 'without a return URL' do
+      let(:options) { { merchant: { name: '12345' }, shopper: { language: 'nl' } } }
+      let(:xml) { File.read('spec/fixtures/responses/create_success.xml') }
+      let(:params) { URI.decode_www_form(URI.parse(response.redirect_url).query).to_h }
+
+      it 'does not add return URLs' do
+        expect(params.keys).not_to include('return_url_success', 'return_url_canceled', 'return_url_pending', 'return_url_error')
+      end
+    end
   end
 
   describe 'start' do
