@@ -232,7 +232,7 @@ RSpec.describe Docdata::Order::Client do
 
       it 'raises a connection error' do
         expect { client.status(order_key: '098F6BCD4621D373CADE4E832627B4F6') }.to raise_error(Docdata::Order::ConnectionError) do |e|
-          expect(e.message).to match(/Connection refused/)
+          expect(e.message).to include('Connection refused')
           expect(e.cause).to be_a(Errno::ECONNREFUSED)
         end
       end
@@ -243,7 +243,7 @@ RSpec.describe Docdata::Order::Client do
 
       it 'raises a connection error' do
         expect { client.status(order_key: '098F6BCD4621D373CADE4E832627B4F6') }.to raise_error(Docdata::Order::ConnectionError) do |e|
-          expect(e.message).to match(/Connection refused/)
+          expect(e.message).to include('Connection refused')
           expect(e.cause).to be_a(Errno::ECONNREFUSED)
         end
       end
