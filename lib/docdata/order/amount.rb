@@ -20,10 +20,6 @@ module Docdata
         @amount
       end
 
-      def to_amount
-        @amount / 100.0
-      end
-
       def to_cents
         cents = @amount * 100
         cents.to_i
