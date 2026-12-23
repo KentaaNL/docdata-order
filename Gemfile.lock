@@ -136,6 +136,7 @@ GEM
       nokogiri (>= 1.8.1)
       nori (~> 2.7)
       wasabi (>= 5.1.0, < 6)
+    simplecov (1.2.0)
     stringio (3.2.3)
     timeout (0.6.1)
     unicode-display_width (3.3.0)
@@ -166,6 +167,7 @@ DEPENDENCIES
   rubocop-performance
   rubocop-rake
   rubocop-rspec
+  simplecov (~> 1.0)
   webmock (~> 6.0)
 
 CHECKSUMS
@@ -225,6 +227,7 @@ CHECKSUMS
   rubocop-rspec (3.11.0) sha256=3be37ecf0330634f4e53e0491ed71424daf004e33120bb6c7c5e17d67267c091
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   savon (2.18.1) sha256=5e5d5a999bda6f916444fb85208149b9b56fce58a942e3f471017e4a88d1868f
+  simplecov (1.2.0) sha256=ea6acd05eece5a41990e2a5171c57d15700d329326c7666c85ee8c6a0dd0977e
   stringio (3.2.3) sha256=a1efa290dd9230be713d21ea2108c34683e18b9a3e1a35c0dda62d9cda760be3
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
   unicode-display_width (3.3.0) sha256=4b7aa66a4b11db50f6f7e98411215cd0dd10eaecb665d36eec5bcacb3fa0b613
