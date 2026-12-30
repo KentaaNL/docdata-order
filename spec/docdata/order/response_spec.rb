@@ -523,5 +523,17 @@ RSpec.describe Docdata::Order::Response do
         'TRIONL2U' => 'Triodos Bank'
       )
     end
+
+    context 'with a single payment method with a single issuer' do
+      let(:xml) { File.read('spec/fixtures/responses/payment_methods_success_single.xml') }
+
+      it 'returns an array with the payment method' do
+        expect(response.payment_methods.map(&:to_s)).to eq([Docdata::Order::PaymentMethod::IDEAL])
+      end
+
+      it 'returns the issuer' do
+        expect(response.payment_methods.first.issuers).to eq('INGBNL2A' => 'ING Bank')
+      end
+    end
   end
 end

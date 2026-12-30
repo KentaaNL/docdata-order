@@ -382,11 +382,23 @@ module Docdata
       end
 
       def payment_methods
-        data[:list_payment_methods_success][:payment_method].map do |payment_method|
-          method = PaymentMethod.new(payment_method[:name])
-          method.issuers = payment_method[:issuers][:issuer].to_h { |issuer| [issuer.attributes['id'], issuer.to_s] } if payment_method.key?(:issuers)
-          method
+        methods = array_wrap(data[:list_payment_methods_success][:payment_method])
+
+        methods.map do |payment_method|
+          PaymentMethod.new(payment_method[:name]).tap do |method|
+            if payment_method.key?(:issuers)
+              issuers = array_wrap(payment_method[:issuers][:issuer])
+              method.issuers = issuers.to_h { |issuer| [issuer.attributes['id'], issuer.to_s] }
+            end
+          end
         end
+      end
+
+      private
+
+      # Savon gives a single item instead of an array for one element; Array() would split a Hash.
+      def array_wrap(value)
+        value.is_a?(Array) ? value.compact : [value].compact
       end
     end
   end
