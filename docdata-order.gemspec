@@ -30,5 +30,6 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency 'webmock', '~> 6.0'
 
   spec.add_dependency 'bigdecimal'
+  spec.add_dependency 'logger'
   spec.add_dependency 'savon', '>= 2.0', '< 3.0'
 end
