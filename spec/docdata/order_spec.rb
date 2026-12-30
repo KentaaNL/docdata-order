@@ -4,8 +4,8 @@ require 'spec_helper'
 
 RSpec.describe Docdata::Order do
   describe '.config' do
-    it 'has no default logger' do
-      expect(described_class.config.logger).to be_nil
+    it 'has a default logger' do
+      expect(described_class.config.logger).to be_a(Logger)
     end
 
     it 'has default open_timeout and read_timeout' do
@@ -56,7 +56,8 @@ RSpec.describe Docdata::Order do
     it 'resets configuration to default values' do
       described_class.reset!
 
-      expect(described_class.config.logger).to be_nil
+      expect(described_class.config.logger).to be_a(Logger)
+      expect(described_class.config.logger).not_to eq(logger)
       expect(described_class.config.open_timeout).to eq(30)
       expect(described_class.config.read_timeout).to eq(30)
     end

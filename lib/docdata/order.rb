@@ -20,7 +20,7 @@ module Docdata
       attr_accessor :logger, :open_timeout, :read_timeout
 
       def initialize
-        @logger = Rails.logger if defined?(Rails)
+        @logger = defined?(Rails) ? Rails.logger : Logger.new($stdout)
         @open_timeout = 30
         @read_timeout = 30
       end
