@@ -3,6 +3,14 @@
 require 'spec_helper'
 
 RSpec.describe Docdata::Order::Request do
+  describe 'base class' do
+    it 'raises NoMethodError when build_request is not implemented' do
+      request = described_class.new(merchant: { name: 'name', password: 'password' })
+
+      expect { request.to_s }.to raise_error(NoMethodError, 'Docdata::Order::Request must implement build_request')
+    end
+  end
+
   describe 'create' do
     it 'creates a XML message using all available parameters' do
       request = Docdata::Order::CreateRequest.new(

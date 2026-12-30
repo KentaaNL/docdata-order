@@ -103,8 +103,8 @@ module Docdata
         subject_merchant_fee[:currency] || 'EUR'
       end
 
-      def build_request
-        raise NotImplementedError
+      def build_request(_builder)
+        raise NoMethodError, "#{self.class} must implement build_request"
       end
     end
 
