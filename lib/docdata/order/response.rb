@@ -224,9 +224,11 @@ module Docdata
       #                   START_ERROR   The payment system could not start the payment due to a technical error.
       #                 AUTHENTICATED   The shopper is authenticated by the acquirer.
       # REDIRECTED_FOR_AUTHENTICATION   The shopper is redirected to the acquirer web-site for authentication.
+      #      AUTHENTICATION_REQUESTED   Waiting for the shopper to complete authentication out-of-band.
       #         AUTHENTICATION_FAILED   The shopper is not authenticated by the acquirer.
       #          AUTHENTICATION_ERROR   Unable to do the authentication of the shopper by the acquirer.
       #                    AUTHORIZED   This payment is authorized.
+      #                 SOFT_DECLINED   Declined by the issuer, but can be approved if authentication is performed.
       #  REDIRECTED_FOR_AUTHORIZATION   The shopper is redirected to the acquirer web-site for authorization.
       #       AUTHORIZATION_REQUESTED   Requested authorization for this payment, waiting for a notification from acquirer.
       #          AUTHORIZATION_FAILED   The payment was not authorized due to a functional error.
