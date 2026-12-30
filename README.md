@@ -13,6 +13,7 @@ Docdata::Order is a Ruby client for the Docdata Order API version 1.3.
 - [Usage](#usage)
   - [Initialization](#initialization)
     - [Subject merchant](#subject-merchant)
+    - [Debug logging](#debug-logging)
   - [Create an order](#create-an-order)
     - [Redirecting directly to the payment page](#redirecting-directly-to-the-payment-page)
     - [Initial payment request](#initial-payment-request)
@@ -25,7 +26,6 @@ Docdata::Order is a Ruby client for the Docdata Order API version 1.3.
 - [Development](#development)
 - [Contributing](#contributing)
 - [License](#license)
-
 
 ## Installation
 
@@ -52,11 +52,13 @@ Docdata::Order.configure do |config|
   # Set a global logger for Docdata::Order output
   config.logger = Logger.new($stdout)
 
-  # Set Net::HTTP timeout values (in seconds)
+  # Set HTTP timeout values (in seconds)
   config.open_timeout = 30
   config.read_timeout = 30
 end
 ```
+
+The logger defaults to `Rails.logger` in a Rails application, and to a logger on `$stdout` otherwise. It is only used when [debug logging](#debug-logging) is enabled.
 
 ## Usage
 
@@ -80,6 +82,16 @@ client = Docdata::Order::Client.new("name", "password", subject_merchant: {
   token: "12345678"
 })
 ```
+
+#### Debug logging
+
+To log the SOAP requests and responses, add the parameter `debug: true` when creating the client:
+
+```ruby
+client = Docdata::Order::Client.new("name", "password", debug: true)
+```
+
+The merchant password and subject merchant token are filtered from the log, but shopper details such as name, email and IBAN are not. Be careful when enabling this in production.
 
 ### Create an order
 
@@ -133,8 +145,8 @@ response = client.create(options.merge(
 
 #### Initial payment request
 
-If you want to use this order to do recurring payments then you must first make an initial payment request and provide an unique merchant reference.
-This reference should then be used when a making recurring payments.
+If you want to use this order to do recurring payments then you must first make an initial payment request and provide a unique merchant reference.
+This reference should then be used when making recurring payments.
 
 ```ruby
 response = client.create(options.merge(
@@ -214,10 +226,9 @@ To refund a payment, use `refund` with the payment ID:
 ```ruby
 response = client.refund(payment_id: "12345")
 
-if !response.success?
+unless response.success?
   puts response.error_message
 end
-
 ```
 
 ### Error handling
@@ -249,7 +260,7 @@ Note that a `ConnectionError` caused by a read timeout does not guarantee that D
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+After checking out the repo, run `bin/setup` to install dependencies. Then, run `bundle exec rake` to run the tests and RuboCop. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
 To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
 
@@ -257,7 +268,6 @@ To install this gem onto your local machine, run `bundle exec rake install`. To 
 
 Bug reports and pull requests are welcome on GitHub at https://github.com/KentaaNL/docdata-order.
 
-
 ## License
 
-The gem is available as open source under the terms of the [MIT License](http://opensource.org/licenses/MIT).
+The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
