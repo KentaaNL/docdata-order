@@ -9,6 +9,14 @@ module Docdata
       XMLNS_DDP = 'http://www.docdatapayments.com/services/paymentservice/1_3/'
       DDP_VERSION = '1.3'
 
+      # Hides the merchant password and subject merchant token in the debug log.
+      CREDENTIALS_FILTER = lambda do |document|
+        document.xpath("//*[local-name()='merchant']/@password | //*[local-name()='subjectMerchant']/@token").each do |attribute|
+          attribute.value = '[FILTERED]'
+        end
+      end
+      private_constant :CREDENTIALS_FILTER
+
       def initialize(name, password, options = {})
         @options = options.merge(merchant: { name: name, password: password })
       end
@@ -63,7 +71,7 @@ module Docdata
         @client ||= begin
           params = { wsdl: wsdl_url, raise_errors: true, namespace_identifier: nil, namespaces: { 'xmlns:ddp' => XMLNS_DDP } }
 
-          params.merge!(log: true, log_level: :debug, pretty_print_xml: true) if @options[:debug]
+          params.merge!(log: true, log_level: :debug, pretty_print_xml: true, filters: [CREDENTIALS_FILTER]) if @options[:debug]
 
           params[:open_timeout] = Docdata::Order.config.open_timeout
           params[:read_timeout] = Docdata::Order.config.read_timeout

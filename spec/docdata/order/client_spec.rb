@@ -271,6 +271,28 @@ RSpec.describe Docdata::Order::Client do
     end
   end
 
+  describe 'debug logging' do
+    subject(:client) { described_class.new('12345', 'secret-password', debug: true, subject_merchant: { name: 'sub', token: 'secret-token' }) }
+
+    let(:log) { StringIO.new }
+
+    before do
+      Docdata::Order.configure { |config| config.logger = Logger.new(log) }
+
+      data = File.read('spec/fixtures/responses/status_success_without_payment.xml')
+      stub_request(:post, 'https://secure.docdatapayments.com/ps/services/paymentservice/1_3').to_return(status: 200, body: data)
+    end
+
+    after { Docdata::Order.reset! }
+
+    it 'filters the merchant password and subject merchant token' do
+      client.status(order_key: '098F6BCD4621D373CADE4E832627B4F6')
+
+      expect(log.string).to include('password="[FILTERED]"', 'token="[FILTERED]"')
+      expect(log.string).not_to include('secret-password', 'secret-token')
+    end
+  end
+
   describe '#refund' do
     it 'raises an exception when parameters are missing' do
       expect {
