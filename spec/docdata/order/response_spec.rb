@@ -185,6 +185,7 @@ RSpec.describe Docdata::Order::Response do
         expect(response.charged_back?).to be false
         expect(response.reversed?).to be false
         expect(response.cancelled?).to be true
+        expect(response.failed?).to be false
         expect(response.started?).to be false
       end
 
@@ -192,6 +193,28 @@ RSpec.describe Docdata::Order::Response do
         expect(response.consumer_name).to eq('Onderheuvel')
         expect(response.consumer_iban).to eq('NL44RABO0123456789')
         expect(response.consumer_bic).to eq('RABONL2U')
+      end
+    end
+
+    context 'with failed Visa authentication' do
+      let(:xml) { File.read('spec/fixtures/responses/status_success_visa_failed.xml') }
+
+      it 'returns the payment method' do
+        expect(response.payment_method).to eq(Docdata::Order::PaymentMethod::VISA)
+      end
+
+      it 'returns the authorization status' do
+        expect(response.authorization_status).to eq('AUTHENTICATION_FAILED')
+      end
+
+      it 'returns the payment status' do
+        expect(response.paid?).to be false
+        expect(response.refunded?).to be false
+        expect(response.charged_back?).to be false
+        expect(response.reversed?).to be false
+        expect(response.cancelled?).to be false
+        expect(response.failed?).to be true
+        expect(response.started?).to be false
       end
     end
 
@@ -245,6 +268,7 @@ RSpec.describe Docdata::Order::Response do
         expect(response.charged_back?).to be false
         expect(response.reversed?).to be false
         expect(response.cancelled?).to be false
+        expect(response.failed?).to be false
         expect(response.started?).to be false
       end
 
@@ -292,6 +316,7 @@ RSpec.describe Docdata::Order::Response do
         expect(response.charged_back?).to be false
         expect(response.reversed?).to be false
         expect(response.cancelled?).to be false
+        expect(response.failed?).to be false
         expect(response.started?).to be false
       end
     end
@@ -333,6 +358,7 @@ RSpec.describe Docdata::Order::Response do
         expect(response.charged_back?).to be false
         expect(response.reversed?).to be false
         expect(response.cancelled?).to be false
+        expect(response.failed?).to be false
         expect(response.started?).to be true
       end
 
@@ -384,6 +410,7 @@ RSpec.describe Docdata::Order::Response do
         expect(response.charged_back?).to be false
         expect(response.reversed?).to be false
         expect(response.cancelled?).to be false
+        expect(response.failed?).to be false
         expect(response.started?).to be false
       end
     end
@@ -425,6 +452,7 @@ RSpec.describe Docdata::Order::Response do
         expect(response.charged_back?).to be false
         expect(response.reversed?).to be false
         expect(response.cancelled?).to be false
+        expect(response.failed?).to be false
         expect(response.started?).to be false
       end
     end
@@ -466,6 +494,7 @@ RSpec.describe Docdata::Order::Response do
         expect(response.charged_back?).to be false
         expect(response.reversed?).to be false
         expect(response.cancelled?).to be false
+        expect(response.failed?).to be false
         expect(response.started?).to be false
       end
     end
@@ -491,6 +520,7 @@ RSpec.describe Docdata::Order::Response do
         expect(response.charged_back?).to be false
         expect(response.reversed?).to be false
         expect(response.cancelled?).to be false
+        expect(response.failed?).to be false
         expect(response.started?).to be true
       end
 

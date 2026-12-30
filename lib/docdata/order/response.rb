@@ -162,6 +162,17 @@ module Docdata
 
     # Response to a extended status operation.
     class ExtendedStatusResponse < Response
+      # Authorization statuses that mean the payment attempt has failed.
+      FAILED_AUTHORIZATION_STATUSES = %w[
+        RISK_CHECK_FAILED
+        START_ERROR
+        AUTHENTICATION_FAILED
+        AUTHENTICATION_ERROR
+        AUTHORIZATION_FAILED
+        AUTHORIZATION_ERROR
+      ].freeze
+      private_constant :FAILED_AUTHORIZATION_STATUSES
+
       def data
         body[:extended_status_response]
       end
@@ -293,12 +304,18 @@ module Docdata
       end
 
       def started?
-        (authorization_status == 'NEW' || authorization_status == 'STARTED' ||
-          (total_captured.zero? && total_acquirer_approved.zero?)) && authorization_status != 'CANCELED'
+        return false if cancelled? || failed?
+
+        %w[NEW STARTED].include?(authorization_status) ||
+          (total_captured.zero? && total_acquirer_approved.zero?)
       end
 
       def cancelled?
         authorization_status == 'CANCELED'
+      end
+
+      def failed?
+        FAILED_AUTHORIZATION_STATUSES.include?(authorization_status)
       end
 
       def consumer_iban
