@@ -187,7 +187,7 @@ module Docdata
 
         # When multiple payments are found, return the payment with the newest ID.
         if payment.is_a?(Array)
-          payment.max_by { |key, _value| key[:id] }
+          payment.max_by { |p| p[:id].to_i }
         else
           payment
         end

@@ -195,6 +195,15 @@ RSpec.describe Docdata::Order::Response do
       end
     end
 
+    context 'with multiple payments' do
+      let(:xml) { File.read('spec/fixtures/responses/status_success_multiple_payments.xml') }
+
+      it 'returns the payment with the highest ID' do
+        expect(response.payment_id).to eq('100000000')
+        expect(response.authorization_status).to eq('AUTHORIZED')
+      end
+    end
+
     context 'with paid iDEAL order' do
       let(:xml) { File.read('spec/fixtures/responses/status_success_ideal_paid.xml') }
 
